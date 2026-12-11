@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 
 export default function Home() {
   return (
-<div className="w-full bg-[url('/login_grid.webp')] bg-no-repeat bg-cover inline-flex flex-col justify-start items-center overflow-hidden">
+<div className="w-screen h-screen bg-[url('/login_grid.webp')] bg-no-repeat bg-cover inline-flex flex-col justify-start items-center overflow-hidden">
 
-  <div className="self-stretch px-16 py-28 outline outline-1 outline-offset-[-1px] outline-black flex flex-col justify-center items-center gap-12">
+  <div className="self-stretch h-screen w-screen px-16 py-28 flex flex-col justify-center items-center gap-12">
     <div className="px-20 pb-5 bg-neutral-100/80 gap-5 rounded-[20px] outline outline-1 outline-offset-[-1px] outline-black/20 inline-flex flex-col justify-start items-center overflow-hidden">
       <div className="size- px-7 pt-7 flex flex-col justify-start place-items-center">
         <div className="w-24 text-center justify-center text-black text-2xl font-medium font-['Inter'] leading-8">Sign up</div>

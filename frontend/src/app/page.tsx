@@ -9,7 +9,7 @@ export default function Home() {
   <div className="self-stretch flex flex-col justify-start items-start overflow-hidden">
 
     <div className="self-stretch flex flex-col justify-start items-start gap-2.5 overflow-hidden">
-      <div className="self-stretch px-16 py-40 bg-[url('/landing_grid.webp')] outline outline-1 outline-offset-[-1px] outline-black flex flex-col justify-start items-center gap-12 bg-no-repeatbg-cover w-screen h-screen">
+      <div className="self-stretch px-16 py-40 bg-[url('/landing_grid.webp')] outline outline-1 outline-offset-[-1px] outline-black flex flex-col justify-start items-center gap-12 bg-no-repeat bg-cover w-screen h-screen">
         <div className="w-[704px] h-64 relative rounded-[20px] overflow-hidden">
           <div className="w-48 h-12 left-[256px] top-[133px] absolute inline-flex justify-start items-start gap-4 flex-wrap content-start">
             <Link 
