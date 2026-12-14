@@ -2,7 +2,7 @@
 FROM python:3.12-slim
 
 # 2. Set the working directory inside the container
-WORKDIR /app
+WORKDIR /service
 
 # 3. Copy dependency files first to leverage Docker's layer caching
 COPY requirements.txt .
@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 8000
 
 # 7. Define the command to start your app
-CMD ["python", "app.py"]
+CMD ["uvicorn", "service.main:app", "--host", "0.0.0.0", "--port", "8000"]

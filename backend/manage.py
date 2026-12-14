@@ -46,7 +46,7 @@ def runserver():
     """
     try:
         server_command = (
-            f"fastapi dev app/main.py"
+            f"fastapi dev service/main.py"
             if get_settings().debug
             else f"fastapi run app/main.py"
         )
