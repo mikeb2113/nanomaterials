@@ -1,32 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, ChangeEvent } from "react";
+import axios from 'axios';
+import { useFiles } from "files-sdk/react";
+import { FileUpload } from './components/FileUpload';
 
 type UploadedFile = {
   id: string;
   file: File;
+  progress: number;
+  status: "uploading" | "complete" | "failed";
 };
-export default function Home() {
-  const ImageFileRegex = /^ix(\d{3})_iy(\d{3})\.\w+$/;
-  let showExternalUrlInput=(false);
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const linkInputRef = useRef<HTMLInputElement>(null);
-  const addFiles = (selectedFiles: FileList | null) => {
-    if (!selectedFiles) return;
-    const newFiles = Array.from(selectedFiles)
-      .filter(file => ImageFileRegex.test(file.name))
-      .map(file => ({
-        id: crypto.randomUUID(),
-        file: file
-      }));
-    setFiles(prev => [...prev, ...newFiles]);
-  };
-  const removeFile = (id: string) => {
-    setFiles(prev => prev.filter(item => item.id !== id));
-  };
 
+export default function Home() {
+//Begin file upload code
+const [file, setFile] = useState<File | null>(null);
+const [status, setStatus] = useState<UploadStatus>('idle');
+const [uploadProgress, setUploadProgress] = useState(0);
+
+function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+console.log("in file change!");
+ if (e.target.files) {
+ setFile(e.target.files[0]);
+ }
+console.log("file change success! exiting...");
+}
+
+async function handleFileUpload(e) {
+console.log("handling!");
+  if (!file){
+	console.log("no file!");
+	return;
+}
+
+  setStatus('uploading');
+  setUploadProgress(0);
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    await axios.post('https://httpbin.org/post', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: (progressEvent) => {
+        const progress = progressEvent.total
+          ? Math.round((progressEvent.loaded * 100) / progressEvent.total)
+          : 0;
+        setUploadProgress(progress);
+      },
+    });
+
+    setStatus('success');
+    setUploadProgress(100);
+  } catch {
+    setStatus('error');
+    setUploadProgress(0);
+  }
+}
+
+//Existing code below
   const toggleVisible = (id: string) => {
 if(id.classList.contains('visible')){
 console.log("visible!");
@@ -39,46 +74,6 @@ id.classList.add('visible');
 }
 };
 
-const acceptExternalFileFunction = async (id: string) => {
-  const urlInput = document.getElementById(id);
-  const fileUrl = urlInput.value.trim();
-
-  if (!fileUrl) return;
-
-  try {
-    // 1. Fetch the external file
-    const response = await fetch(fileUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    // 2. Convert the response into a Blob (binary data)
-    const blob = await response.blob();
-
-    // Optional: Turn the Blob into a standard JS File object
-    const fileName = fileUrl.split('/').pop() || 'downloaded-file';
-    const file = new File([blob], fileName, { type: blob.type });
-
-    console.log('File ready:', file);
-    
-    // Example: Create a local preview URL (great for images/PDFs)
-    // const previewUrl = URL.createObjectURL(file);
-
-  } catch (error) {
-    console.error('Failed to load external file:', error);
-  }
-}
-
-  const formatSize = (bytes: number) => {
-    if (bytes >= 1048576)
-      return `${(bytes / 1048576).toFixed(2)} MB`;
-
-    if (bytes >= 1024)
-      return `${(bytes / 1024).toFixed(2)} KB`;
-
-    return `${bytes} B`;
-  };
-
   return (
 <div className="h-full w-screen inline-flex flex-col justify-start items-start">
   <div className="self-stretch w-screen bg-[url('/landing_grid.webp')] bg-no-repeat bg-cover py-28 flex flex-col justify-start items-center gap-12">
@@ -87,45 +82,7 @@ const acceptExternalFileFunction = async (id: string) => {
       <div className="w-[729px] text-center justify-center text-black/60 text-2xl font-medium font-['Inter'] leading-9">The Center for Functional Nanomaterials</div>
     </div>
     <div className="size- flex content-center flex-col gap-6">
-<div className="inline-flex justify-start items-center gap-4 flex-wrap">
-<input
-  ref={fileInputRef}
-  type="file"
-  multiple
-  className="hidden"
-  onChange={(e) => {
-    addFiles(e.target.files);
-    e.target.value = "";
-  }}
-/>
-
-<button
-  type="button"
-  onClick={() => fileInputRef.current?.click()}
-  className="px-4 py-3 bg-black rounded-xl
-             flex justify-center flex-col items-center gap-2
-             text-white text-lg font-medium"
->
-Upload Local Images/Metadata
-</button>
-<input
-ref={linkInputRef}
-  type="url"
-  multiple
-  className="hidden"
-  onChange={(e) => {
-    addFiles(e.target.files);
-    e.target.value = "";
-  }}
-/>
-              <button 
-onClick={() => toggleVisible(linkInputField)}
-className="size- justify-center px-4 py-3 text-white rounded-xl outline outline-2 outline-offset-[-2px] outline-black/20 text-lg font-medium font-['Inter'] leading-7"
->
-Upload External Images/Metadata
-</button>
-
-</div>
+<FileUpload />
 <div className="flex items-center flex-row gap-3 invisible" id="linkInputField">
             <label htmlFor="fileInputURL" className="text-center justify-center text-black text-2xl font-medium font-['Inter'] leading-8 pr-5 text-white">Input File Url</label>
             <input type="url" id="fileInputURL" className="flex-1 self-stretch bg-neutral-100/50 rounded-lg shadow-[1px_4px_4px_0px_rgba(0,0,0,0.25)] border border-black pl-3 py-2" placeholder="fileInputURL" />
@@ -151,45 +108,6 @@ Enter
                 bg-black/20 outline outline-1
                 outline-offset-[-1px] outline-black
                 overflow-y-auto">
-
-  {files.length === 0 && (
-    <div className="text-black/50 text-center py-5">
-      No files selected
-    </div>
-  )}
-
-  {files.map(({ id, file }) => (
-    <div
-      key={id}
-      className="w-full min-h-8 flex items-center
-                 justify-between gap-4 py-2
-                 border-b border-black/20"
-    >
-      <span className="text-black font-medium truncate">
-        {file.name}
-      </span>
-
-      <div className="flex items-center gap-4 shrink-0">
-
-        <span className="text-black/60 text-sm">
-          {formatSize(file.size)}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => removeFile(id)}
-          aria-label={`Remove ${file.name}`}
-          className="size-6 bg-cyan-800 rounded-full
-                     text-white flex items-center
-                     justify-center hover:bg-red-700"
-        >
-          ×
-        </button>
-
-      </div>
-    </div>
-  ))}
-
               <div className="self-stretch h-fill overflow-hidden" id="gallery">
               </div>
             </div>
